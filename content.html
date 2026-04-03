@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MYKORA — Расширенная матрица</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+body { 
+    background: #fafbfc;
+    font-family: 'Onest', sans-serif;
+    padding: 24px 20px 40px;
+    min-height: 100vh;
+  }
+  .container { max-width: 1400px; margin: 0 auto; }
+
+  .site-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding: 14px 18px;
+    background: rgba(255,255,255,0.92);
+    border: 1px solid #e7e2dd;
+    border-radius: 18px;
+    position: sticky;
+    top: 16px;
+    z-index: 20;
+    backdrop-filter: blur(12px);
+  }
+
+  .site-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .site-brand-kicker {
+    font-size: 11px;
+    color: #999;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .site-brand-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: #1a1a1a;
+  }
+
+  .site-links {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .site-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid #ffd7c2;
+    color: #FF6600;
+    background: rgba(255,102,0,0.08);
+  }
+
+  .site-link.secondary {
+    border-color: #e5e5e5;
+    color: #666;
+    background: #fff;
+  }
+
+  .page-intro {
+    margin-bottom: 24px;
+  }
+
+  .page-kicker {
+    font-size: 11px;
+    color: #FF6600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .page-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 30px;
+    font-weight: 900;
+    color: #1a1a1a;
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+
+  .page-subtitle {
+    font-size: 15px;
+    color: #666;
+    max-width: 760px;
+  }
+  
+  .tabs {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid #e0e0e0;
+    padding-bottom: 0;
+    overflow-x: auto;
+  }
+  
+  .tab-btn {
+    padding: 12px 20px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  
+  .tab-btn.active {
+    color: #FF6600;
+    border-bottom-color: #FF6600;
+  }
+  
+  .tab-btn:hover { color: #FF6600; }
+  
+  .card-wrapper {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    padding: 48px 44px;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .card-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 40% at 80% 0%, rgba(255,102,0,0.03) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 50% at 10% 100%, rgba(255,102,0,0.02) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 44px;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .logo-dot {
+    width: 36px;
+    height: 36px;
+    background: #FF6600;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .logo-dot span {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+  
+  .logo-text {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #444;
+    letter-spacing: 0.05em;
+  }
+  
+  .handle {
+    font-family: 'Onest', sans-serif;
+    font-size: 13px;
+    color: #999;
+    letter-spacing: 0.02em;
+  }
+  
+  .headline {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 32px;
+    font-weight: 900;
+    color: #1a1a1a;
+    line-height: 1.2;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .headline em {
+    color: #FF6600;
+    font-style: normal;
+  }
+  
+  .subline {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 44px;
+    font-weight: 400;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .section-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #FF6600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 32px 0 20px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #FF6600;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .grid-2x2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
+    margin-bottom: 20px;
+  }
+  
+  .col-square {
+    background: #f8f9fa;
+    border: 2px solid #FF6600;
+    border-radius: 16px;
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.2s;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .col-square:hover {
+    background: #fffbf8;
+    box-shadow: 0 4px 16px rgba(255, 102, 0, 0.1);
+  }
+  
+  .col-icon {
+    font-size: 36px;
+    margin-bottom: 16px;
+    display: block;
+  }
+  
+  .col-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #FF6600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e5e5e5;
+  }
+  
+  .items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1;
+  }
+  
+  .items li {
+    font-size: 13px;
+    color: #555;
+    line-height: 1.4;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-weight: 400;
+  }
+  
+  .items li::before {
+    content: '—';
+    color: #FF6600;
+    font-size: 11px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    opacity: 0.8;
+  }
+  
+  .items li strong {
+    color: #1a1a1a;
+    font-weight: 600;
+  }
+  
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #e5e5e5;
+    padding-top: 20px;
+    position: relative;
+    z-index: 1;
+    margin-top: 32px;
+  }
+  
+  .footer-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,102,0,0.1);
+    border: 1px solid rgba(255,102,0,0.25);
+    border-radius: 100px;
+    padding: 8px 16px;
+    font-size: 11px;
+    color: #FF6600;
+    font-weight: 600;
+    font-family: 'Unbounded', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  
+  .footer-text {
+    font-size: 12px;
+    color: #999;
+  }
+  
+  .panel { display: none; }
+  .panel.active { display: block; }
+  
+  .export-btn {
+    display: inline-block;
+    margin-top: 24px;
+    padding: 12px 20px;
+    background: #FF6600;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Onest', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: background 0.2s;
+  }
+  
+  .export-btn:hover {
+    background: #e55a00;
+  }
+
+  @media (max-width: 800px) {
+    .site-topbar {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .grid-2x2 {
+      grid-template-columns: 1fr;
+    }
+
+    .card-wrapper {
+      padding: 32px 22px;
+    }
+
+    .headline {
+      font-size: 24px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="site-topbar">
+    <div class="site-brand">
+      <div class="site-brand-kicker">Объединённый сайт</div>
+      <div class="site-brand-title">MYKORA Funnel + Content</div>
+    </div>
+    <div class="site-links">
+      <a class="site-link secondary" href="index.html">К странице воронки</a>
+      <a class="site-link" href="#youtube">Открыть YouTube</a>
+    </div>
+  </div>
+
+  <div class="page-intro">
+    <div class="page-kicker">Контент-система</div>
+    <div class="page-title">Контент по платформам внутри одного сайта</div>
+    <div class="page-subtitle">Эта страница открывает отдельные матрицы контента для ВКонтакте, Дзена, Телеграма, Макса и YouTube. Ссылки из воронки ведут сразу в нужную вкладку.</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="vk" onclick="showTab('vk', this)">ВКонтакте</button>
+    <button class="tab-btn" data-tab="dzen" onclick="showTab('dzen', this)">Яндекс Дзен</button>
+    <button class="tab-btn" data-tab="tg" onclick="showTab('tg', this)">Телеграм</button>
+    <button class="tab-btn" data-tab="maks" onclick="showTab('maks', this)">Макс</button>
+    <button class="tab-btn" data-tab="youtube" onclick="showTab('youtube', this)">YouTube</button>
+  </div>
+
+  <!-- ВКонтакте -->
+  <div id="vk" class="panel active">
+    <div class="card-wrapper" id="vk-card">
+      <div class="topbar">
+        <div class="logo">
+          <div class="logo-dot"><span>M</span></div>
+          <div class="logo-text">MYKORA</div>
+        </div>
+        <div class="handle">@mykora</div>
+      </div>
+      <div class="headline">ВКонтакте<br><em>стройте сообщество</em></div>
+      <div class="subline">Основные форматы + глобальные темы контента</div>
+      
+      <div class="section-title">Основные форматы</div>
+      <div class="grid-2x2">
+        <div class="col-square">
+          <span class="col-icon">📰</span>
+          <div class="col-title">Посты со ссылками</div>
+          <ul class="items">
+            <li>Развернутая статья</li>
+            <li>Исследование + выводы</li>
+            <li>Кейс клиента</li>
+            <li>Гайд по приёму</li>
+            <li>Интервью</li>
+            <li>Опрос сообщества</li>
+            <li>FAQ по магнию</li>
+            <li>Акция/приз</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🎬</span>
+          <div class="col-title">Видео (короткие)</div>
+          <ul class="items">
+            <li><strong>Как выбрать форму</strong></li>
+            <li>Тесты продуктов</li>
+            <li>Личный опыт</li>
+            <li>Симптомы дефицита</li>
+            <li>Разоблачение мифов</li>
+            <li>Быстрый совет</li>
+            <li>Распаковка набора</li>
+            <li>День с магнием</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">💬</span>
+          <div class="col-title">Обсуждения</div>
+          <ul class="items">
+            <li>Вопрос + ответ</li>
+            <li>Поделись опытом</li>
+            <li>Что ты пьёшь?</li>
+            <li>Голосование</li>
+            <li>Сообщество советует</li>
+            <li>Читаем исследование</li>
+            <li>Челленж 7 дней</li>
+            <li>Рекомендации членов</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">📌</span>
+          <div class="col-title">Закрепленные</div>
+          <ul class="items">
+            <li><strong>О сообществе</strong></li>
+            <li>Протокол стартера</li>
+            <li>Привет новичкам</li>
+            <li>Где купить</li>
+            <li>Таблица форм</li>
+            <li>Основные ошибки</li>
+            <li>Правила группы</li>
+            <li>Лучшие посты</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section-title">Глобальные темы контента</div>
+      <div class="grid-2x2">
+        <div class="col-square">
+          <span class="col-icon">📈</span>
+          <div class="col-title">Тренды биохакинга</div>
+          <ul class="items">
+            <li>Что модно в wellness</li>
+            <li>Тренды Future 100</li>
+            <li>Прорывы в науке</li>
+            <li>Новые добавки типа липосомалов</li>
+            <li>Грибные БАДы волна</li>
+            <li>Биохакинг истории</li>
+            <li>Что пробуют профи</li>
+            <li>Челленжи сообщества</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🎯</span>
+          <div class="col-title">Протоколы как система</div>
+          <ul class="items">
+            <li>Что такое протокол</li>
+            <li>Построй свой протокол</li>
+            <li>Синергия компонентов</li>
+            <li>Схема приёма по задачам</li>
+            <li>Адаптация под себя</li>
+            <li>Отслеживание результатов</li>
+            <li>Ошибки в протоколах</li>
+            <li>Продвинутые версии</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">💪</span>
+          <div class="col-title">Профи на пределе</div>
+          <ul class="items">
+            <li>Спортсмены + их рацион</li>
+            <li>Айтишники + усталость</li>
+            <li>Креаторы + стресс</li>
+            <li>Бизнесмены + фокус</li>
+            <li>Нутрициологи рассказывают</li>
+            <li>Аналитики о данных</li>
+            <li>Интервью с профи</li>
+            <li>Чем они поддерживают тело</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🧠</span>
+          <div class="col-title">Философия здоровья</div>
+          <ul class="items">
+            <li>Здоровье как ценность</li>
+            <li>Психологический + физический</li>
+            <li>Профилактика vs лечение</li>
+            <li>Холистический подход</li>
+            <li>Жизнь на пределе</li>
+            <li>Стиль modern wellness</li>
+            <li>Отношение к телу</li>
+            <li>Долгосрочное мышление</li>
+          </ul>
+        </div>
+
+        <div class="col-square">
+          <span class="col-icon">🔍</span>
+          <div class="col-title">Как понять дефицит</div>
+          <ul class="items">
+            <li><strong>Тест дефицита магния</strong></li>
+            <li>Симптомы омеги-3</li>
+            <li>Признаки недостатка B</li>
+            <li>Гайд по анализам</li>
+            <li>Как читать результаты</li>
+            <li>Красные флаги</li>
+            <li>Кейсы из жизни</li>
+            <li>Проверься сам</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🌾</span>
+          <div class="col-title">Как добывают витамины</div>
+          <ul class="items">
+            <li>Откуда магний растёт</li>
+            <li>Как производят омегу</li>
+            <li>Технология извлечения</li>
+            <li>Качество сырья</li>
+            <li>Наука за БАДом</li>
+            <li>От земли к капсуле</li>
+            <li>Стандарты производства</li>
+            <li>Органик vs синтез</li>
+          </ul>
+        </div>
+
+        <div class="col-square">
+          <span class="col-icon">🤖</span>
+          <div class="col-title">ИИ в производстве</div>
+          <ul class="items">
+            <li>Как ИИ помогает</li>
+            <li>Технологии в MYKORA</li>
+            <li>Беседа с Perplexity</li>
+            <li>Анализ данных витаминов</li>
+            <li>ML в биохимии</li>
+            <li>Новые открытия</li>
+            <li>Будущее технологий</li>
+            <li>Инновации wellness</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🌍</span>
+          <div class="col-title">Глобальный консенсус</div>
+          <ul class="items">
+            <li><strong>Нутрициологи говорят</strong></li>
+            <li>Врачи согласны</li>
+            <li>Исследователи подтверждают</li>
+            <li>Тренд по миру</li>
+            <li>Разные страны одно</li>
+            <li>Эксперты совпадают</li>
+            <li>Нарезка интервью</li>
+            <li>Научный консенсус</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="footer">
+        <div class="footer-tag">🧠 Сохраняй</div>
+        <div class="footer-text">mykora.wellness · контент-система</div>
+      </div>
+    </div>
+    <button class="export-btn" onclick="exportToPng('vk-card', 'mykora_vk_extended.png')">Скачать как PNG</button>
+  </div>
+
+  <!-- Яндекс Дзен -->
+  <div id="dzen" class="panel">
+    <div class="card-wrapper" id="dzen-card">
+      <div class="topbar">
+        <div class="logo">
+          <div class="logo-dot"><span>M</span></div>
+          <div class="logo-text">MYKORA</div>
+        </div>
+        <div class="handle">@mykora</div>
+      </div>
+      <div class="headline">Яндекс Дзен<br><em>лонгреды и трафик</em></div>
+      <div class="subline">SEO-контент + глобальные темы</div>
+      
+      <div class="section-title">Основные форматы</div>
+      <div class="grid-2x2">
+        <div class="col-square">
+          <span class="col-icon">📚</span>
+          <div class="col-title">Статьи</div>
+          <ul class="items">
+            <li><strong>Про магний (SEO)</strong></li>
+            <li>Дефицит: признаки</li>
+            <li>Как выбрать форму</li>
+            <li>Совместимость с едой</li>
+            <li>Магний для сна/стресса</li>
+            <li>Изучаем исследования</li>
+            <li>Схема приёма</li>
+            <li>Мифы vs факты</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🖼️</span>
+          <div class="col-title">Галереи</div>
+          <ul class="items">
+            <li>Инфографика форм</li>
+            <li>Симптомы дефицита</li>
+            <li>Продукты с магнием</li>
+            <li>Таблица совместимости</li>
+            <li>Этапы курса</li>
+            <li>Чек-лист приёма</li>
+            <li>Сравнение марок</li>
+            <li>До и после</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🎥</span>
+          <div class="col-title">Видео</div>
+          <ul class="items">
+            <li>Обзор набора</li>
+            <li>Как начать протокол</li>
+            <li>История использования</li>
+            <li>Интервью со специалистом</li>
+            <li>Развеиваем мифы</li>
+            <li>Тест + честный отзыв</li>
+            <li>Месячный опыт</li>
+            <li>Q&A сессия</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🔍</span>
+          <div class="col-title">Тренды SEO</div>
+          <ul class="items">
+            <li>Что ищут про магний</li>
+            <li>Сезонные боли</li>
+            <li>Связь сна и стресса</li>
+            <li>Тренды биохакинга</li>
+            <li>Новые исследования</li>
+            <li>Вирусные вопросы</li>
+            <li>Сезонное здоровье</li>
+            <li>Спорт + магний</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section-title">Глобальные темы контента</div>
+      <div class="grid-2x2">
+        <div class="col-square">
+          <span class="col-icon">📈</span>
+          <div class="col-title">Тренды БАДов</div>
+          <ul class="items">
+            <li><strong>Липосомальные формы</strong></li>
+            <li>Грибные добавки волна</li>
+            <li>Синбиотики тренд</li>
+            <li>Адаптогены статья</li>
+            <li>Новые молекулы</li>
+            <li>Будущее добавок</li>
+            <li>Сравнение технологий</li>
+            <li>Лучшие инновации</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">⚡</span>
+          <div class="col-title">Wellness Future 100</div>
+          <ul class="items">
+            <li>Тренды 2026</li>
+            <li>Что будет в моде</li>
+            <li>Будущее здоровья</li>
+            <li>Инновационный подход</li>
+            <li>Технологии завтра</li>
+            <li>Глобальные тренды</li>
+            <li>Предсказания экспертов</li>
+            <li>Научный прогноз</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🔬</span>
+          <div class="col-title">Как производят</div>
+          <ul class="items">
+            <li>Сложная наука магния</li>
+            <li>Извлечение омеги</li>
+            <li>Технология синтеза</li>
+            <li>Качество контроль</li>
+            <li>Дорога от сырья</li>
+            <li>Стандарты мировые</li>
+            <li>Сертификация</li>
+            <li>Производство MYKORA</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🤖</span>
+          <div class="col-title">ИИ в науке</div>
+          <ul class="items">
+            <li>Как ИИ анализирует</li>
+            <li>Perplexity о витаминах</li>
+            <li>Молекулярное моделирование</li>
+            <li>Предсказание эффектов</li>
+            <li>Исследования AI</li>
+            <li>Открытия через ML</li>
+            <li>Будущее медицины</li>
+            <li>Технологический рывок</li>
+          </ul>
+        </div>
+
+        <div class="col-square">
+          <span class="col-icon">💪</span>
+          <div class="col-title">Профессионалы</div>
+          <ul class="items">
+            <li>Как едят спортсмены</li>
+            <li>Стратегия айтишников</li>
+            <li>Креаторы про здоровье</li>
+            <li>Топ-менеджеры рецепт</li>
+            <li>Нутрициологи совет</li>
+            <li>Что рекомендуют</li>
+            <li>Профи vs обычные</li>
+            <li>Интервью звезд</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🧠</span>
+          <div class="col-title">Философия</div>
+          <ul class="items">
+            <li>Здоровье ценность</li>
+            <li>Как живут долго</li>
+            <li>Психология тела</li>
+            <li>Холизм vs редукция</li>
+            <li>Профилактика сегодня</li>
+            <li>Жизнь на максимум</li>
+            <li>Долголетие стратегия</li>
+            <li>Смысл wellness</li>
+          </ul>
+        </div>
+
+        <div class="col-square">
+          <span class="col-icon">🌍</span>
+          <div class="col-title">Глобальный тренд</div>
+          <ul class="items">
+            <li>Врачи со всего мира</li>
+            <li>Нутрициологи согласны</li>
+            <li>Исследователи совпадают</li>
+            <li>Разные страны одно</li>
+            <li>Научный консенсус</li>
+            <li>Эксперты единогласны</li>
+            <li>Монтаж интервью</li>
+            <li>Правда очевидна</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="footer">
+        <div class="footer-tag">🧠 Сохраняй</div>
+        <div class="footer-text">mykora.wellness · контент-система</div>
+      </div>
+    </div>
+    <button class="export-btn" onclick="exportToPng('dzen-card', 'mykora_dzen_extended.png')">Скачать как PNG</button>
+  </div>
+
+  <!-- Телеграм -->
+  <div id="tg" class="panel">
+    <div class="card-wrapper" id="tg-card">
+      <div class="topbar">
+        <div class="logo">
+          <div class="logo-dot"><span>M</span></div>
+          <div class="logo-text">MYKORA</div>
+        </div>
+        <div class="handle">@mykora_wellness</div>
+      </div>
+      <div class="headline">Телеграм<br><em>боль → решение</em></div>
+      <div class="subline">Прямое действие + глубокая теория</div>
+      
+      <div class="section-title">Основные форматы</div>
+      <div class="grid-2x2">
+        <div class="col-square">
+          <span class="col-icon">⚡</span>
+          <div class="col-title">Освещает боли</div>
+          <ul class="items">
+            <li><strong>Не спишь ночами?</strong></li>
+            <li>Спазмы мышц</li>
+            <li>Мигрени и головная боль</li>
+            <li>Тревога и паника</li>
+            <li>Хроническая усталость</li>
+            <li>Нервное истощение</li>
+            <li>Боль в спине</li>
+            <li>Скачки давления</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">✅</span>
+          <div class="col-title">Решение</div>
+          <ul class="items">
+            <li>Попробуй магний цитрат</li>
+            <li>Вот схема на 30 дней</li>
+            <li>Берем набор стартера</li>
+            <li>Добавляй B6 + магний</li>
+            <li>Этапы улучшения</li>
+            <li>Как понять результат</li>
+            <li>Где заказать</li>
+            <li>Доставка быстро</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🎯</span>
+          <div class="col-title">Теория + опыт</div>
+          <ul class="items">
+            <li>Почему не работает оксид</li>
+            <li>Как формы отличаются</li>
+            <li>Правда про таблицы</li>
+            <li>Научные исследования</li>
+            <li>Реальные результаты</li>
+            <li>История MYKORA</li>
+            <li>Кейсы клиентов</li>
+            <li>Честные ответы</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🔗</span>
+          <div class="col-title">Ссылки и CTA</div>
+          <ul class="items">
+            <li><strong>На сайт с набором</strong></li>
+            <li>На Ozon / Yandex Market</li>
+            <li>На исследование</li>
+            <li>На AI-агента чат-бота</li>
+            <li>На врача рекомендацию</li>
+            <li>На приложение трекер</li>
+            <li>На интервью эксперта</li>
+            <li>На блог/статью</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section-title">Глобальные темы</div>
+      <div class="grid-2x2">
+        <div class="col-square">
+          <span class="col-icon">📈</span>
+          <div class="col-title">Тренды + инновации</div>
+          <ul class="items">
+            <li>Что трендит в wellness</li>
+            <li>Новые формы БАДов</li>
+            <li>Грибные добавки</li>
+            <li>Будущее здоровья</li>
+            <li>Тренды Future 100</li>
+            <li>Инновационный подход</li>
+            <li>Что работает</li>
+            <li>Проверенный факт</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🔬</span>
+          <div class="col-title">Наука простым языком</div>
+          <ul class="items">
+            <li><strong>Как на самом деле</strong></li>
+            <li>Молекула магния</li>
+            <li>Путь в организме</li>
+            <li>Механизм действия</li>
+            <li>Почему работает</li>
+            <li>Биохимия объяснённо</li>
+            <li>Мифы развенчаны</li>
+            <li>Правда наконец</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">💪</span>
+          <div class="col-title">Профи что пьют</div>
+          <ul class="items">
+            <li>Спортсмен рассказал</li>
+            <li>Айтишник про упадок</li>
+            <li>Креатор схема сна</li>
+            <li>Бизнесмен про фокус</li>
+            <li>Нутрициолог совет</li>
+            <li>Аналитик про данные</li>
+            <li>Все говорят одно</li>
+            <li>Совпадение смешное</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🤖</span>
+          <div class="col-title">ИИ и инновации</div>
+          <ul class="items">
+            <li>Спросил у Perplexity</li>
+            <li>Вот что ответил</li>
+            <li>Молекулы анализ</li>
+            <li>Данные научные</li>
+            <li>Как ИИ помогает</li>
+            <li>Технологии завтра</li>
+            <li>Инновация MYKORA</li>
+            <li>Будущее прямо сейчас</li>
+          </ul>
+        </div>
+
+        <div class="col-square">
+          <span class="col-icon">🌍</span>
+          <div class="col-title">Консенсус экспертов</div>
+          <ul class="items">
+            <li><strong>Врачи со всего мира</strong></li>
+            <li>Нутрициологи согласны</li>
+            <li>Исследователи совпадают</li>
+            <li>Все говорят одно</li>
+            <li>Откупорю интервью</li>
+            <li>Видишь совпадение?</li>
+            <li>Не только мы говорим</li>
+            <li>Правда очевидна</li>
+          </ul>
+        </div>
+
+        <div class="col-square">
+          <span class="col-icon">🧠</span>
+          <div class="col-title">Здоровье как философия</div>
+          <ul class="items">
+            <li>Зачем вообще здоровье</li>
+            <li>Психика + тело одно</li>
+            <li>Жизнь на максимум</li>
+            <li>Профилактика сейчас</li>
+            <li>Инвестиция в себя</li>
+            <li>Долгосрочное мышление</li>
+            <li>Реальный смысл</li>
+            <li>Почему это важно</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="footer">
+        <div class="footer-tag">🧠 Сохраняй</div>
+        <div class="footer-text">mykora.wellness · контент-система</div>
+      </div>
+    </div>
+    <button class="export-btn" onclick="exportToPng('tg-card', 'mykora_telegram_extended.png')">Скачать как PNG</button>
+  </div>
+
+  <!-- Макс -->
+  <div id="maks" class="panel">
+    <div class="card-wrapper" id="maks-card">
+      <div class="topbar">
+        <div class="logo">
+          <div class="logo-dot"><span>M</span></div>
+          <div class="logo-text">MYKORA</div>
+        </div>
+        <div class="handle">@mykora</div>
+      </div>
+      <div class="headline">Макс<br><em>скорость и вирал</em></div>
+      <div class="subline">Мгновенные форматы + глобальные тренды</div>
+      
+      <div class="section-title">Основные форматы</div>
+      <div class="grid-2x2">
+        <div class="col-square">
+          <span class="col-icon">💭</span>
+          <div class="col-title">Статусы + посты</div>
+          <ul class="items">
+            <li>Один вопрос аудитории</li>
+            <li>Факт дня про магний</li>
+            <li>Цитата о здоровье</li>
+            <li>Провокативный вопрос</li>
+            <li>Сегодняшний совет</li>
+            <li>Статистика дефицита</li>
+            <li>Миф vs факт</li>
+            <li>Тренд недели</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🎥</span>
+          <div class="col-title">Мини-видео (15-30с)</div>
+          <ul class="items">
+            <li><strong>15-30 сек совет</strong></li>
+            <li>Неправда про форму</li>
+            <li>Как начать</li>
+            <li>Симптом дефицита</li>
+            <li>Реальный результат</li>
+            <li>Распаковка набора</li>
+            <li>Честный отзыв</li>
+            <li>Быстрый лайфхак</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🔄</span>
+          <div class="col-title">Истории + опросы</div>
+          <ul class="items">
+            <li>Вопрос-ответ за 20 сек</li>
+            <li>Опрос: сон или стресс?</li>
+            <li>Выбор формы</li>
+            <li>Голосование: что помогло?</li>
+            <li>Тест: есть ли дефицит</li>
+            <li>Челленж 7 дней</li>
+            <li>Обратный отсчёт</li>
+            <li>UGC от клиентов</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🤖</span>
+          <div class="col-title">Чат-боты</div>
+          <ul class="items">
+            <li>Пройди тест дефицита</li>
+            <li>Получи свой протокол</li>
+            <li>Задай вопрос AI-агенту</li>
+            <li>Консультация на 2 мин</li>
+            <li>Напоминание о приёме</li>
+            <li>Уход и совет</li>
+            <li>Рекомендация набора</li>
+            <li>Ссылка на покупку</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section-title">Тренды в формате Макса</div>
+      <div class="grid-2x2">
+        <div class="col-square">
+          <span class="col-icon">⚡</span>
+          <div class="col-title">Виральные тренды</div>
+          <ul class="items">
+            <li>Липосомальный тренд</li>
+            <li>Грибная волна</li>
+            <li>Future 100 что это</li>
+            <li>Новая форма</li>
+            <li>Все берут это</li>
+            <li>Что делают профи</li>
+            <li>Челленж сейчас</li>
+            <li>Вирал в wellness</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🎯</span>
+          <div class="col-title">15-сек наука</div>
+          <ul class="items">
+            <li>Молекула магния</li>
+            <li>Как работает</li>
+            <li>Зачем омега</li>
+            <li>Где синтез витамина</li>
+            <li>Почему именно эта форма</li>
+            <li>Технология ИИ</li>
+            <li>Факт науки</li>
+            <li>Это правда</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">💪</span>
+          <div class="col-title">Профи на пределе</div>
+          <ul class="items">
+            <li>Спортсмен рассказал</li>
+            <li>Айтишник признался</li>
+            <li>Креатор про сон</li>
+            <li>Бизнесмен про фокус</li>
+            <li>Все пьют магний</li>
+            <li>Совпадение смешное</li>
+            <li>Видео интервью</li>
+            <li>Нарезка совпадений</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🔬</span>
+          <div class="col-title">ИИ помогает</div>
+          <ul class="items">
+            <li>Спросил Perplexity</li>
+            <li>Вот полученный ответ</li>
+            <li>Молекулярный анализ</li>
+            <li>Данные AI</li>
+            <li>Технология производства</li>
+            <li>Инновация MYKORA</li>
+            <li>Будущее прямо сейчас</li>
+            <li>Видео демонстрация</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="footer">
+        <div class="footer-tag">🧠 Сохраняй</div>
+        <div class="footer-text">mykora.wellness · контент-система</div>
+      </div>
+    </div>
+    <button class="export-btn" onclick="exportToPng('maks-card', 'mykora_maks_extended.png')">Скачать как PNG</button>
+  </div>
+
+  <!-- YouTube -->
+  <div id="youtube" class="panel">
+    <div class="card-wrapper" id="youtube-card">
+      <div class="topbar">
+        <div class="logo">
+          <div class="logo-dot"><span>M</span></div>
+          <div class="logo-text">MYKORA</div>
+        </div>
+        <div class="handle">@mykora</div>
+      </div>
+      <div class="headline">YouTube<br><em>детали и авторитет</em></div>
+      <div class="subline">Длинный контент + полное погружение в темы</div>
+      
+      <div class="section-title">Основные форматы</div>
+      <div class="grid-2x2">
+        <div class="col-square">
+          <span class="col-icon">🎬</span>
+          <div class="col-title">Видео (5-15 минут)</div>
+          <ul class="items">
+            <li><strong>Гайд по магнию</strong></li>
+            <li>Какую форму выбрать</li>
+            <li>Как читать состав</li>
+            <li>Ошибки при приёме</li>
+            <li>Интервью со специалистом</li>
+            <li>Исследование разбор</li>
+            <li>Кейс клиента подробно</li>
+            <li>История MYKORA</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">📽️</span>
+          <div class="col-title">Серии</div>
+          <ul class="items">
+            <li>Неделя магния (7 частей)</li>
+            <li>Челленж 30 дней</li>
+            <li>Протокол для каждой боли</li>
+            <li>Вопросы подписчиков</li>
+            <li>Мифоразбиватель сезонный</li>
+            <li>Тесты против друга</li>
+            <li>День в жизни с магнием</li>
+            <li>Пилот-интервью серии</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🔬</span>
+          <div class="col-title">Образование</div>
+          <ul class="items">
+            <li>Биохимия магния просто</li>
+            <li>Как магний работает</li>
+            <li>Наука о сне через магний</li>
+            <li>Исследование: анализ данных</li>
+            <li>Эксперимент: тест на себе</li>
+            <li>Сравнение форм научный</li>
+            <li>Экзамен: викторина</li>
+            <li>Новые исследования</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">💁</span>
+          <div class="col-title">Персональные</div>
+          <ul class="items">
+            <li>Мой опыт 3 месяца</li>
+            <li>Трансформация за 60 дней</li>
+            <li>Честный отзыв продукта</li>
+            <li>Работает ли магний мне</li>
+            <li>Реакция организма</li>
+            <li>Ошибки + исправление</li>
+            <li>Результаты анализов</li>
+            <li>Кейс для публики</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section-title">Глубокие погружения в темы</div>
+      <div class="grid-2x2">
+        <div class="col-square">
+          <span class="col-icon">📚</span>
+          <div class="col-title">Тренды биохакинга</div>
+          <ul class="items">
+            <li><strong>Гайд липосомалов</strong></li>
+            <li>Грибные БАДы объяснено</li>
+            <li>Будущее wellness (Future 100)</li>
+            <li>Как биохакеры живут</li>
+            <li>Стиль modern health</li>
+            <li>Что трендит в мире</li>
+            <li>Инновации в добавках</li>
+            <li>Где быть впереди</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🎯</span>
+          <div class="col-title">Протоколы система</div>
+          <ul class="items">
+            <li>Что такое протокол</li>
+            <li>Как строить протокол</li>
+            <li>Синергия комбо</li>
+            <li>Схемы по целям</li>
+            <li>Адаптация на себе</li>
+            <li>Отслеживание данных</li>
+            <li>Ошибки в схемах</li>
+            <li>Продвинутые техники</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">💪</span>
+          <div class="col-title">Профи рассказывают</div>
+          <ul class="items">
+            <li><strong>Спортсмен интервью</strong></li>
+            <li>Айтишник история</li>
+            <li>Креатор за сценой</li>
+            <li>Бизнесмен стратегия</li>
+            <li>Нутрициолог наука</li>
+            <li>Аналитик про данные</li>
+            <li>Совпадение совпадение</li>
+            <li>Все говорят одно</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🔬</span>
+          <div class="col-title">Как всё производят</div>
+          <ul class="items">
+            <li>Откуда магний берётся</li>
+            <li>Как добывают омегу</li>
+            <li>Технология извлечения</li>
+            <li>Качество производства</li>
+            <li>MYKORA процесс</li>
+            <li>Мировые стандарты</li>
+            <li>Сертификация проверка</li>
+            <li>От сырья к вам</li>
+          </ul>
+        </div>
+
+        <div class="col-square">
+          <span class="col-icon">🤖</span>
+          <div class="col-title">ИИ в науке</div>
+          <ul class="items">
+            <li><strong>Беседа с Perplexity</strong></li>
+            <li>Молекулярное моделирование</li>
+            <li>Как ИИ анализирует</li>
+            <li>Предсказание эффектов</li>
+            <li>Открытия через ML</li>
+            <li>Будущее фармы</li>
+            <li>Технологический прорыв</li>
+            <li>Инновация MYKORA</li>
+          </ul>
+        </div>
+        
+        <div class="col-square">
+          <span class="col-icon">🌍</span>
+          <div class="col-title">Глобальный консенсус</div>
+          <ul class="items">
+            <li>Интервью нутрициологов</li>
+            <li>Врачи по миру</li>
+            <li>Исследователи совпадают</li>
+            <li>Разные страны одно</li>
+            <li>Научный консенсус</li>
+            <li>Все говорят одно</li>
+            <li>Монтаж интервью</li>
+            <li>Правда очевидна</li>
+          </ul>
+        </div>
+
+        <div class="col-square">
+          <span class="col-icon">🧠</span>
+          <div class="col-title">Философия здоровья</div>
+          <ul class="items">
+            <li>Здоровье как ценность</li>
+            <li>Психика + тело одно</li>
+            <li>Жизнь на максимум</li>
+            <li>Профилактика = инвестиция</li>
+            <li>Холистический подход</li>
+            <li>Долгосрочное мышление</li>
+            <li>Смысл wellness</li>
+            <li>Путь к себе</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="footer">
+        <div class="footer-tag">🧠 Сохраняй</div>
+        <div class="footer-text">mykora.wellness · контент-система</div>
+      </div>
+    </div>
+    <button class="export-btn" onclick="exportToPng('youtube-card', 'mykora_youtube_extended.png')">Скачать как PNG</button>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+  function showTab(tabName, triggerEl) {
+    const panels = document.querySelectorAll('.panel');
+    panels.forEach(p => p.classList.remove('active'));
+    
+    const buttons = document.querySelectorAll('.tab-btn');
+    buttons.forEach(b => b.classList.remove('active'));
+    
+    document.getElementById(tabName).classList.add('active');
+    const activeButton = triggerEl || document.querySelector('.tab-btn[data-tab="' + tabName + '"]');
+    if (activeButton) {
+      activeButton.classList.add('active');
+    }
+    if (window.location.hash !== '#' + tabName) {
+      window.location.hash = tabName;
+    }
+  }
+
+  function syncTabWithHash() {
+    const tabName = window.location.hash.replace('#', '') || 'vk';
+    const validTabs = ['vk', 'dzen', 'tg', 'maks', 'youtube'];
+    showTab(validTabs.includes(tabName) ? tabName : 'vk');
+  }
+  
+  function exportToPng(elementId, fileName) {
+    const element = document.getElementById(elementId);
+    html2canvas(element, {
+      backgroundColor: '#fafbfc',
+      scale: 2,
+      logging: false,
+      useCORS: true,
+      allowTaint: true
+    }).then(canvas => {
+      const link = document.createElement('a');
+      link.href = canvas.toDataURL('image/png');
+      link.download = fileName;
+      link.click();
+    }).catch(err => {
+      console.error('Ошибка экспорта:', err);
+      alert('Не получилось скачать. Попробуй ещё раз.');
+    });
+  }
+
+  window.addEventListener('hashchange', syncTabWithHash);
+  window.addEventListener('DOMContentLoaded', syncTabWithHash);
+</script>
+</body>
+</html>
